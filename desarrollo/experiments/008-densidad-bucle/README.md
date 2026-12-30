@@ -1,6 +1,6 @@
 # 008 · Densidad de información: un mismo trit para varias cosas
 
-**Estado:** calibrando la sonda (2026-12-29). Línea aparte del objetivo actual (007).
+**Estado:** cerrado (2026-12-30): ninguna llave gana al bucle sin llave, ni el bucle a B2. La fase 2 no se hizo. Línea aparte del objetivo actual (007).
 
 ## Pregunta
 
@@ -211,9 +211,28 @@ Pero no es la capacidad absoluta: B2 guarda más bits en total con 25k que con 5
 Ninguna llave gana a L, y L no se distingue de B2. El coseno entre los gradientes de las dos pasadas queda en 0,00-0,10.
 
 B2 con las mismas personas guarda 357k con lr decayendo (`lr_floor` 0,1) y 397k con 2000 exposiciones y lr constante:
-a 500 exposiciones limita el entrenamiento. En curso: B2, L y las llaves con 2000 exposiciones y lr decayendo
-([cola_larga.sh](scripts/cola_larga.sh), 1 semilla).
+a 500 exposiciones limita el entrenamiento.
+
+**Cola larga** ([cola_larga.sh](scripts/cola_larga.sh); 25k personas, 2000 exposiciones, lr decayendo, 1 semilla):
+
+| Brazo | Bits totales | Bits/trit | Coseno entre pasadas (último registro) |
+|---|---|---|---|
+| B2 | 421k | 0,268 | — |
+| L | 426k | 0,271 | 0,11 |
+| L+signo | 420k | 0,267 | 0,09 |
+| L+N+X | 428k | 0,272 | 0,01 |
+
+- Los cuatro empatan. Entre semillas, a 500 exposiciones, hay un ±5-7 %.
+- Los pesos con gradiente opuesto entre pasadas son casi los de dos gradientes independientes
+  (½ − arcsin(cos)/π; diferencia media menor que 0,01): no se ve conflicto entre pasadas.
+- Al final, en los cuatro, cambia un 11 % de los trits entre registros y un 42 % de los latentes está junto al
+  umbral. La oscilación no la causa el bucle.
+
+**Decisión:** con hechos al azar no hay ganancia del bucle ni de las llaves. La llave por idioma pasa al
+[009](../009-llave-idioma/README.md).
 
 ## Limitaciones
 
-La ronda 1 mide lo aprendido con esa receta, no la capacidad.
+- Se mide lo aprendido con esa receta, no la capacidad: los bits aún suben al cambiar exposiciones y lr.
+- La cola larga es de 1 semilla y sin B4; una ganancia de pocos puntos no queda descartada.
+- Sin gemelo fp: no separa el límite del ternario del límite del entrenamiento.
