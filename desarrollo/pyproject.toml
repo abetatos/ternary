@@ -14,6 +14,9 @@ dependencies = [
 
 [dependency-groups]
 dev = ["pytest"]
+golfo = [
+    "transformers>=5.27.1",
+]
 
 [project.scripts]
 slm-train = "cervanteslabs.train:main"
