@@ -13,7 +13,7 @@ El código común está en [src/cervanteslabs](../src/cervanteslabs). Los datos 
 | 006 | [Memoria y velocidad en la RTX 4070](006-memoria-4070/README.md) | ¿Qué tamaños se pueden entrenar en 12 GB, y a qué velocidad? | Medido: hasta 300M con lote 32 y 500M con lote 16; 1B no cabe |
 | 007 | [Entrenamiento ternario en FP4](007-ternario-fp4/README.md) | ¿Se puede entrenar un ternario con todo el cómputo en FP4, y cuánto acelera? | Simulado: B4 pasa a 25M (+0,014) y ~100M (+0,011) a 500M; velocidad sin medir |
 | 008 | [Densidad: un trit para varias cosas](008-densidad-bucle/README.md) | ¿Un ternario en bucle con llave por pasada guarda más bits de conocimiento por byte? | Diseño |
-| 009 | [Llave por idioma](009-llave-idioma/README.md) | ¿Las lenguas (es con eu o ca) se estorban en un ternario, y lo quita una llave por idioma? | Diseño |
+| 009 | [Llave por idioma](009-llave-idioma/README.md) | ¿Las lenguas (es con eu o ca) se estorban en un ternario, y lo quita una llave por idioma? | Cerrado: no hay interferencia, sin llaves |
 
 ## Modelos externos
 

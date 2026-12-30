@@ -1,6 +1,6 @@
 # 009 · Llave por idioma: ¿hay interferencia entre lenguas, y la quita una llave?
 
-**Estado:** diseño (2026-12-29). Línea aparte del objetivo actual (007), sigue al [008](../008-densidad-bucle/README.md).
+**Estado:** cerrado en la fase 0 (2026-12-30): sin interferencia a esta escala, no hay llaves. Sigue al [008](../008-densidad-bucle/README.md).
 
 ## Pregunta
 
@@ -62,7 +62,7 @@ de una sola lengua: una fila es un ejemplo, sin cortes ni mezcla.
 **Se pasa a la fase 1 si** el coseno medio entre lenguas sale ≤ 0 en alguna capa, o si una lengua pierde en la
 mezcla frente a sola más que el ruido entre semillas y no solo en las primeras posiciones.
 
-### Fase 1: llaves (solo si la fase 0 da conflicto; ~1 h 10, 1 semilla, luego 3 de la que gane)
+### Fase 1: llaves (no se hizo; solo si la fase 0 da conflicto; ~1 h 10, 1 semilla, luego 3 de la que gane)
 
 | Brazo | Llave | Coste |
 |---|---|---|
@@ -94,14 +94,37 @@ Anotado antes de lanzar nada.
 uv run python experiments/009-llave-idioma/scripts/prepare_data.py
 scripts/lanzar.sh 009-fase0 bash experiments/009-llave-idioma/scripts/cola_fase0.sh
 tail -f runs/logs/009-fase0.log
+uv run python scripts/examen_golfo.py runs/009-llave-idioma/f0-{es,es2,eu,ca,es+eu,es+ca}-ternary-s{0,1}
 ```
 
 ## Resultados
 
-Pendiente.
+12 tiradas, 2 semillas por brazo (2026-12-29). BPB medio, menor es mejor. *Apartadas*: filas 490.000-499.999.
+*Examen*: el oficial de Parámetro golfo v1.2 (`scripts/examen_golfo.py`).
+
+| Lengua puntuada | Brazo | Apartadas | Examen |
+|---|---|---|---|
+| es | es (49M) | 1,396 | 1,365 |
+| es | es+eu | 1,363 | 1,316 |
+| es | es+ca | 1,358 | 1,309 |
+| es | es2 (98M) | 1,302 | 1,257 |
+| eu | eu (49M) | 1,428 | 1,533 |
+| eu | es+eu | 1,384 | 1,467 |
+| ca | ca (49M) | 1,438 | 1,410 |
+| ca | es+ca | 1,378 | 1,337 |
+
+- **Neto:** ninguna lengua empeora al mezclarla, en ninguna de las dos evaluaciones ni en ningún tramo de posición.
+- **Conflicto:** no lo hay. El coseno medio entre lenguas es positivo en todas las capas (es-eu 0,08; es-ca 0,07),
+  menor que el de cada lengua consigo misma (0,16-0,27), y los pesos opuestos son casi los del azar.
+- **Predicciones:** falló que es+ca tendría capas en conflicto y se distinguiría de es+eu. es+eu pierde frente a
+  `es2`, como se predijo, pero eso no prueba competencia por capacidad (ver abajo).
+
+**Decisión:** no se cumple el criterio para la fase 1. Una llave no tiene conflicto que arreglar.
 
 ## Limitaciones
 
-- Las llaves usan la etiqueta `lang` de la fila. Si al usar el modelo no se conoce la lengua, haría falta deducirla
-  del texto y el resultado no se traslada tal cual.
-- Una sola escala (25M, 100M tokens): la interferencia cambia con el tamaño.
+- Una sola escala (25M, 49-98M tokens), lejos de saturarse: duplicar los datos de es aún baja 0,09-0,11 BPB.
+  La competencia por capacidad podría aparecer con los 500M del minigolfo.
+- Las mezclas quedan por detrás de `es2` en es, pero `es2` ve el doble de castellano: el diseño no separa
+  la interferencia de tener menos datos de esa lengua.
+- La puntuación del examen reproduce el troceado y la fórmula de lm-eval 0.4.13, sin contrastarla ejecutándolo.
