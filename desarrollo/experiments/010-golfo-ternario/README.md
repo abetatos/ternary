@@ -1,6 +1,8 @@
 # 010 · Baseline de Parámetro golfo con pesos ternarios
 
-**Estado:** implementado (2026-12-30), sin entrenar
+**Estado:** cerrado (2026-12-30)
+
+**Respuesta:** ternarizar solo los pesos cuesta **0,073 BPB** (1,2416 frente a 1,1688). Con las piezas de BitNet, 0,051.
 
 ## Pregunta
 
@@ -19,9 +21,7 @@ Embeddings, sesgos y normas en coma flotante. Sin las piezas de BitNet (SubLN, R
 |---|---|---|
 | D | El baseline denso: 1,1688 de BPB, [pesos publicados](https://huggingface.co/rubenfb23/parametro-golfo-baseline) | no |
 | T | D con los pesos ternarios | sí |
-| B (propuesto) | T con las piezas de BitNet: activaciones INT8, sin sesgos, RMSNorm + SubLN y ReLU² | sí |
-
-Si T sale mal, se añade T con SubLN, para separar su efecto.
+| B | T con las piezas de BitNet: activaciones INT8, sin sesgos, RMSNorm + SubLN y ReLU² | sí |
 
 **Código:** copia de `baseline/train.py` y `model.py` del golfo (commit `cdff367`, Apache-2.0), cambiando solo el modelo
 y añadiendo validación y registro. Admite varias GPU.
@@ -29,7 +29,6 @@ y añadiendo validación y registro. Admite varias GPU.
 **Datos y receta:** los del baseline. Las 500.000 primeras filas en orden y su tokenizador; lote 128 x 1.000,
 3.906 pasos, AdamW (β 0,9 y 0,95, weight decay 0,1), warmup 2 %, coseno hasta el 10 %, recorte 1,0, BF16, semilla 101.
 Microlotes acumulados según la GPU (8 en la 4070).
-Lo entrena otra persona en una GPU más potente.
 
 **Validación** (para elegir el lr; el examen no): filas a partir de la 500.000, fuera del minigolfo.
 
@@ -48,11 +47,11 @@ con checkpoints al 10, 25, 50, 75 y 100 %.
 **Envío al golfo** ([guía](https://github.com/cervanteslabs/parametro-golfo/blob/main/leaderboard/README.md)):
 T es un solo cambio sobre el baseline. Pide los cinco checkpoints en Hugging Face (safetensors), su evaluación con
 `evals/bpb_heldout` (lm-eval), el commit del código y los FLOPs. Como solo cambian los pesos, T se puede exportar a
-GPT-NeoX con los pesos ya ternarizados (escala x trit), sin código propio; falta comprobar que da las mismas salidas.
+GPT-NeoX con los pesos ya ternarizados (escala x trit), sin código propio (un test comprueba que da las mismas salidas).
 
 ## Predicciones y criterio
 
-Propuestos, por acordar antes de entrenar.
+Propuestos antes de entrenar.
 
 - **Éxito:** T − D ≤ 0,07 BPB (aproximadamente los 0,15 nats que perdía B frente a A a 25M, en el [007](../007-ternario-fp4/README.md)).
 - **Predicción:** T pierde más que eso, porque va sin SubLN.
@@ -84,7 +83,7 @@ Solo puede acortar el tiempo en una GPU que lo tenga (en la 4070 no): la literat
 ([007](../007-ternario-fp4/README.md)), lo que dejaría una tanda de 2,3 h en 1-1,5 h en una GPU igual de rápida en BF16.
 No está medido por nosotros.
 
-Sin contar validación, guardado ni examen. Cada semilla más a 500M son 2,3 h por brazo.
+La tanda completa, con validación, guardado y examen, duró unas 6,7 h. Cada semilla más a 500M son 2,3 h por brazo.
 
 ## Cómo reproducirlo
 
@@ -113,8 +112,34 @@ carpetas `ck_XXX` a Hugging Face y se evalúan con sus `evals/bpb_heldout`.
 
 ## Resultados
 
-Pendiente.
+Examen v1.2 a 500M, checkpoint final (menos es mejor). RTX 4070, commit `5b49938`, semilla 101.
+
+| Brazo | lr | ES | CA | GL | EU | Ponderado | T o B − D |
+|---|---|---|---|---|---|---|---|
+| D (publicado) | 0,0006 | 1,0491 | 1,1735 | 1,2297 | 1,3424 | **1,1688** | |
+| T | 0,0006 | 1,1106 | 1,2485 | 1,3058 | 1,4324 | **1,2416** | +0,073 |
+| B | 0,0012 | 1,0938 | 1,2224 | 1,2855 | 1,4030 | **1,2197** | +0,051 |
+
+| Ponderado por checkpoint | 10 % | 25 % | 50 % | 75 % | 100 % |
+|---|---|---|---|---|---|
+| T | 1,919 | 1,563 | 1,349 | 1,272 | 1,242 |
+| B | 1,927 | 1,494 | 1,333 | 1,253 | 1,220 |
+
+Barrido a 50M (pérdida de validación):
+
+| lr | 0,0006 | 0,0012 | 0,0024 | 0,0048 |
+|---|---|---|---|---|
+| T | **5,344** | 5,591 | 5,602 | 5,776 |
+| B | 5,439 | **5,358** | 5,409 | 5,675 |
+
+- **Criterio (T − D ≤ 0,07):** no se cumple, por 0,003.
+- **B gana a T por 0,022**, aun con las activaciones en INT8. Cambian varias piezas a la vez: no se sabe cuál lo consigue.
+- D cargado en nuestro código reproduce su 1,1688, así que la evaluación es comparable.
 
 ## Limitaciones
 
-Una semilla por brazo. Simula el ternario en el entrenamiento: no mide velocidad ni memoria en inferencia.
+- Una semilla por brazo.
+- El mejor lr de T es el más bajo del barrido: uno menor podría mejorarlo.
+- D no se ha reentrenado aquí: se usan sus pesos publicados.
+- Varias GPU sin probar.
+- Simula el ternario en el entrenamiento: no mide velocidad ni memoria en inferencia.

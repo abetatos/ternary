@@ -14,7 +14,7 @@ El código común está en [src/cervanteslabs](../src/cervanteslabs). Los datos 
 | 007 | [Entrenamiento ternario en FP4](007-ternario-fp4/README.md) | ¿Se puede entrenar un ternario con todo el cómputo en FP4, y cuánto acelera? | Simulado: B4 pasa a 25M (+0,014) y ~100M (+0,011) a 500M; velocidad sin medir |
 | 008 | [Densidad: un trit para varias cosas](008-densidad-bucle/README.md) | ¿Un ternario en bucle con llave por pasada guarda más bits de conocimiento por byte? | Cerrado: ni el bucle ni las llaves ganan a B2 (~0,27 bits/trit) |
 | 009 | [Llave por idioma](009-llave-idioma/README.md) | ¿Las lenguas (es con eu o ca) se estorban en un ternario, y lo quita una llave por idioma? | Cerrado: no hay interferencia, sin llaves |
-| 010 | [Baseline del golfo en ternario](010-golfo-ternario/README.md) | ¿Cuánto BPB pierde el baseline de ~100M con solo los pesos ternarios? | Listo para entrenar |
+| 010 | [Baseline del golfo en ternario](010-golfo-ternario/README.md) | ¿Cuánto BPB pierde el baseline de ~100M con solo los pesos ternarios? | Cerrado: +0,073 BPB (BitNet: +0,051) |
 
 ## Modelos externos
 
